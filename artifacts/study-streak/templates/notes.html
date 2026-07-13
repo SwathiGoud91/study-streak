@@ -1,0 +1,65 @@
+{% extends 'base.html' %}
+{% block title %}My Notes{% endblock %}
+{% block content %}
+<div class="page">
+  <div class="page-header">
+    <h1 class="page-title">🗒 Study Notes</h1>
+    <p class="page-subtitle">Your personal knowledge base</p>
+  </div>
+
+  <div style="display:grid;grid-template-columns:1fr 1.6fr;gap:2rem;align-items:start;">
+
+    <!-- ADD NOTE FORM -->
+    <div class="card" style="position:sticky;top:calc(var(--nav-height) + 1rem);">
+      <div class="card-title" style="margin-bottom:1.25rem;">✏️ Add Note</div>
+      <form method="POST" action="{{ url_for('notes') }}">
+        <input type="hidden" name="action" value="add">
+        <div class="form-group">
+          <label class="form-label" for="title">Title</label>
+          <input type="text" id="title" name="title" class="form-control"
+            placeholder="Note title" required>
+        </div>
+        <div class="form-group">
+          <label class="form-label" for="content">Content</label>
+          <textarea id="content" name="content" class="form-control"
+            placeholder="Write your notes here…" rows="6" required></textarea>
+        </div>
+        <button type="submit" class="btn btn-primary btn-block">Save Note</button>
+      </form>
+    </div>
+
+    <!-- NOTES LIST -->
+    <div>
+      {% if notes %}
+      <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:1rem;">
+        <span style="font-size:0.875rem;color:var(--text-muted);">{{ notes|length }} note{{ 's' if notes|length != 1 }}</span>
+      </div>
+      <div class="notes-grid" style="grid-template-columns:1fr;">
+        {% for note in notes %}
+        <div class="note-card">
+          <div class="note-title">{{ note.title }}</div>
+          <div class="note-content">{{ note.content }}</div>
+          <div class="note-footer">
+            <span class="note-date">{{ note.created_at.strftime('%b %d, %Y at %H:%M') }}</span>
+            <form method="POST" action="{{ url_for('notes') }}" style="display:inline;"
+              onsubmit="return confirm('Delete this note?')">
+              <input type="hidden" name="action" value="delete">
+              <input type="hidden" name="note_id" value="{{ note.id }}">
+              <button type="submit" class="btn btn-danger btn-sm">Delete</button>
+            </form>
+          </div>
+        </div>
+        {% endfor %}
+      </div>
+      {% else %}
+      <div class="card">
+        <div class="empty-state">
+          <div class="empty-state-icon">🗒</div>
+          <div class="empty-state-text">No notes yet. Add your first study note!</div>
+        </div>
+      </div>
+      {% endif %}
+    </div>
+  </div>
+</div>
+{% endblock %}

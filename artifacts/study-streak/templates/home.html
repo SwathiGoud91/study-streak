@@ -1,0 +1,51 @@
+{% extends 'base.html' %}
+{% block title %}Welcome{% endblock %}
+{% block content %}
+<div class="hero">
+  <div class="hero-content">
+    <div class="hero-badge">🔥 Your daily study companion</div>
+    <h1 class="hero-title">
+      Build your<br>
+      <span>Study Streak</span>
+    </h1>
+    <p class="hero-desc">
+      Track your study sessions, earn XP, level up, compete on the leaderboard, and 
+      build powerful learning habits — one day at a time.
+    </p>
+    <div class="hero-actions">
+      {% if user %}
+      <a href="{{ url_for('dashboard') }}" class="btn btn-primary btn-lg">Go to Dashboard →</a>
+      {% else %}
+      <a href="{{ url_for('register') }}" class="btn btn-primary btn-lg">Get Started Free</a>
+      <a href="{{ url_for('login') }}" class="btn btn-secondary btn-lg">Log In</a>
+      {% endif %}
+    </div>
+    <div class="hero-features">
+      <div class="hero-feature">
+        <div class="hero-feature-icon">🔥</div>
+        <div class="hero-feature-label">Daily Streaks</div>
+      </div>
+      <div class="hero-feature">
+        <div class="hero-feature-icon">⭐</div>
+        <div class="hero-feature-label">XP & Levels</div>
+      </div>
+      <div class="hero-feature">
+        <div class="hero-feature-icon">🏆</div>
+        <div class="hero-feature-label">Leaderboard</div>
+      </div>
+      <div class="hero-feature">
+        <div class="hero-feature-icon">🧠</div>
+        <div class="hero-feature-label">Daily Quiz</div>
+      </div>
+      <div class="hero-feature">
+        <div class="hero-feature-icon">⏱</div>
+        <div class="hero-feature-label">Pomodoro</div>
+      </div>
+      <div class="hero-feature">
+        <div class="hero-feature-icon">📊</div>
+        <div class="hero-feature-label">Analytics</div>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

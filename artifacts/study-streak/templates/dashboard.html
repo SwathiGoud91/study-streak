@@ -1,0 +1,192 @@
+{% extends 'base.html' %}
+{% block title %}Dashboard{% endblock %}
+{% block content %}
+<div class="page">
+  <div class="page-header">
+    <h1 class="page-title">Welcome back, {{ user.name.split()[0] }} 👋</h1>
+    <p class="page-subtitle">{{ now.strftime('%A, %B %d %Y') if now else 'Keep going — every session counts!' }}</p>
+  </div>
+
+  <!-- QUOTE -->
+  <div class="quote-card">
+    <p class="quote-text">{{ quote.text }}</p>
+    <p class="quote-author">— {{ quote.author }}</p>
+  </div>
+
+  <!-- STATS GRID -->
+  <div class="stats-grid">
+    <div class="stat-card">
+      <div class="stat-icon purple">🔥</div>
+      <div>
+        <div class="streak-display">{{ user.streak }}<span class="streak-fire"></span></div>
+        <div class="stat-label">Day Streak</div>
+      </div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-icon amber">⭐</div>
+      <div>
+        <div class="stat-value">{{ user.xp }}</div>
+        <div class="stat-label">Total XP</div>
+      </div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-icon cyan">📈</div>
+      <div>
+        <div class="stat-value">{{ user.level }}</div>
+        <div class="stat-label">Level</div>
+      </div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-icon green">⏰</div>
+      <div>
+        <div class="stat-value">{{ total_sessions }}</div>
+        <div class="stat-label">Sessions</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- MAIN GRID -->
+  <div class="dashboard-grid">
+
+    <!-- LEFT COLUMN -->
+    <div style="display:flex;flex-direction:column;gap:1.5rem;">
+
+      <!-- GOAL & XP PROGRESS -->
+      <div class="card">
+        <div class="card-header">
+          <div>
+            <div class="card-title">Today's Progress</div>
+            <div class="card-subtitle">{{ today_minutes }} / {{ user.daily_goal }} min studied</div>
+          </div>
+          <a href="{{ url_for('set_goal') }}" class="btn btn-secondary btn-sm">Set Goal</a>
+        </div>
+        <div style="margin-bottom:1rem;">
+          <div style="display:flex;justify-content:space-between;margin-bottom:0.4rem;">
+            <span style="font-size:0.8rem;color:var(--text-muted);font-weight:600;">Daily Goal</span>
+            <span style="font-size:0.8rem;font-weight:700;color:var(--primary)">{{ goal_progress }}%</span>
+          </div>
+          <div class="progress-wrap">
+            <div class="progress-bar" style="width:{{ goal_progress }}%"></div>
+          </div>
+        </div>
+        <div>
+          <div style="display:flex;justify-content:space-between;margin-bottom:0.4rem;">
+            <span style="font-size:0.8rem;color:var(--text-muted);font-weight:600;">XP to next level ({{ xp_in_level }}/100)</span>
+            <span style="font-size:0.8rem;font-weight:700;color:var(--accent)">Lv {{ user.level }} → {{ user.level + 1 }}</span>
+          </div>
+          <div class="progress-wrap">
+            <div class="progress-bar amber" style="width:{{ xp_in_level }}%"></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- STUDY ANALYTICS CHART -->
+      <div class="card">
+        <div class="card-header">
+          <div class="card-title">Study Analytics</div>
+          <div class="card-subtitle">Subject breakdown</div>
+        </div>
+        <div class="chart-container">
+          <canvas id="studyChart"
+            data-labels='{{ subject_labels }}'
+            data-values='{{ subject_values }}'></canvas>
+        </div>
+      </div>
+
+      <!-- RECENT SESSIONS -->
+      <div class="card">
+        <div class="section-header">
+          <div class="card-title">Recent Sessions</div>
+          <a href="{{ url_for('study') }}" class="btn btn-primary btn-sm">+ Add Session</a>
+        </div>
+        {% if sessions %}
+        <ul class="session-list">
+          {% for s in sessions %}
+          <li class="session-item">
+            <div>
+              <div class="session-subject">{{ s.subject }}</div>
+              <div class="session-date">{{ s.date.strftime('%b %d, %Y') }}</div>
+            </div>
+            <div class="session-duration">{{ s.duration }} min</div>
+          </li>
+          {% endfor %}
+        </ul>
+        {% else %}
+        <div class="empty-state">
+          <div class="empty-state-icon">📚</div>
+          <div class="empty-state-text">No sessions yet. Log your first study session!</div>
+        </div>
+        {% endif %}
+      </div>
+
+    </div>
+
+    <!-- RIGHT COLUMN -->
+    <div style="display:flex;flex-direction:column;gap:1.5rem;">
+
+      <!-- BADGE & LEVEL -->
+      <div class="card" style="text-align:center;">
+        <div style="font-size:3rem;margin-bottom:0.75rem;">{{ badge_icon(user.badge) }}</div>
+        <div style="font-size:1.1rem;font-weight:800;margin-bottom:0.4rem;">{{ user.badge }}</div>
+        <div class="badge-pill
+          {% if user.badge == 'Beginner' %}badge-beginner
+          {% elif user.badge == 'Consistent Learner' %}badge-consistent
+          {% elif user.badge == 'Pro Learner' %}badge-pro
+          {% else %}badge-master{% endif %}"
+          style="margin:0 auto 1rem;">
+          {{ user.badge }}
+        </div>
+        <div style="font-size:0.85rem;color:var(--text-muted);">
+          Level <strong style="color:var(--text)">{{ user.level }}</strong> ·
+          <strong style="color:var(--primary)">{{ user.xp }} XP</strong>
+        </div>
+      </div>
+
+      <!-- QUICK ACTIONS -->
+      <div class="card">
+        <div class="card-title" style="margin-bottom:1rem;">Quick Actions</div>
+        <div style="display:flex;flex-direction:column;gap:0.6rem;">
+          <a href="{{ url_for('study') }}" class="btn btn-primary">📝 Log Study Session</a>
+          <a href="{{ url_for('daily_quiz') }}" class="btn btn-secondary">🧠 Daily Quiz</a>
+          <a href="{{ url_for('timer') }}" class="btn btn-secondary">⏱ Start Timer</a>
+          <a href="{{ url_for('notes') }}" class="btn btn-secondary">🗒 My Notes</a>
+        </div>
+      </div>
+
+      <!-- ACHIEVEMENTS -->
+      <div class="card">
+        <div class="section-header">
+          <div class="card-title">Achievements</div>
+          <span style="font-size:0.8rem;color:var(--text-muted)">{{ achievements|length }} earned</span>
+        </div>
+        {% if achievements %}
+        <div style="display:flex;flex-direction:column;gap:0.6rem;">
+          {% for a in achievements %}
+          <div style="display:flex;align-items:center;gap:0.75rem;padding:0.6rem;background:rgba(124,58,237,0.05);border-radius:var(--radius-sm);">
+            <span style="font-size:1.25rem;">🏅</span>
+            <div>
+              <div style="font-size:0.85rem;font-weight:700;">{{ a.name }}</div>
+              <div style="font-size:0.75rem;color:var(--text-muted);">{{ a.description }}</div>
+            </div>
+          </div>
+          {% endfor %}
+        </div>
+        {% else %}
+        <div class="empty-state" style="padding:1.5rem 0;">
+          <div class="empty-state-icon">🎖</div>
+          <div class="empty-state-text">Complete sessions to earn achievements!</div>
+        </div>
+        {% endif %}
+      </div>
+
+      <!-- TOTAL STUDY TIME -->
+      <div class="card" style="text-align:center;background:var(--gradient);border:none;color:white;">
+        <div style="font-size:2rem;margin-bottom:0.25rem;">📚</div>
+        <div style="font-size:2rem;font-weight:900;">{{ (total_minutes // 60) }}h {{ (total_minutes % 60) }}m</div>
+        <div style="opacity:0.85;font-size:0.875rem;margin-top:0.25rem;">Total Study Time</div>
+      </div>
+
+    </div>
+  </div>
+</div>
+{% endblock %}

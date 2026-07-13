@@ -1,0 +1,91 @@
+{% extends 'base.html' %}
+{% block title %}Daily Quiz{% endblock %}
+{% block content %}
+<div class="page">
+  <div class="page-header">
+    <h1 class="page-title">🧠 Daily Quiz</h1>
+    <p class="page-subtitle">One question per day — correct answers earn <strong style="color:var(--primary)">+20 XP</strong>!</p>
+  </div>
+
+  <div class="quiz-card">
+    {% if result %}
+    <!-- RESULT STATE -->
+    <div class="quiz-result {{ 'correct-result' if result.correct else 'wrong-result' }}">
+      <div class="quiz-result-icon">{{ '🎉' if result.correct else '😔' }}</div>
+      <div class="quiz-result-text">
+        {% if result.correct %}
+          Correct! +20 XP earned!
+        {% else %}
+          Not quite! The answer was: <strong>{{ result.correct_answer }}</strong>
+        {% endif %}
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="quiz-question">{{ quiz.question }}</div>
+      <div class="quiz-options">
+        {% for option in quiz.options %}
+        <div class="quiz-option {{ 'correct' if option == quiz.answer else ('wrong' if option == result.selected and not result.correct else '') }}">
+          <span>{{ '✓' if option == quiz.answer else ('✗' if option == result.selected and not result.correct else '○') }}</span>
+          {{ option }}
+        </div>
+        {% endfor %}
+      </div>
+      <p style="font-size:0.875rem;color:var(--text-muted);text-align:center;">Come back tomorrow for a new quiz!</p>
+      <div style="text-align:center;margin-top:1rem;">
+        <a href="{{ url_for('dashboard') }}" class="btn btn-primary">← Back to Dashboard</a>
+      </div>
+    </div>
+
+    {% elif already_taken %}
+    <!-- ALREADY TAKEN -->
+    <div class="card" style="text-align:center;padding:3rem;">
+      <div style="font-size:4rem;margin-bottom:1rem;">✅</div>
+      <h2 style="font-size:1.25rem;font-weight:800;margin-bottom:0.5rem;">Quiz done for today!</h2>
+      <p style="color:var(--text-muted);margin-bottom:1.5rem;">You've already completed today's quiz. Come back tomorrow for a new one!</p>
+      <a href="{{ url_for('dashboard') }}" class="btn btn-primary">← Back to Dashboard</a>
+    </div>
+
+    {% else %}
+    <!-- QUIZ FORM -->
+    <div class="card">
+      <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:1.5rem;">
+        <div class="badge-pill badge-consistent">Daily Challenge</div>
+        <div style="font-size:0.8rem;color:var(--text-muted);">+20 XP if correct</div>
+      </div>
+
+      <div class="quiz-question">{{ quiz.question }}</div>
+
+      <form method="POST" action="{{ url_for('daily_quiz') }}">
+        <div class="quiz-options">
+          {% for option in quiz.options %}
+          <label class="quiz-option" style="cursor:pointer;">
+            <input type="radio" name="answer" value="{{ option }}" required>
+            <span class="quiz-option-label">{{ option }}</span>
+          </label>
+          {% endfor %}
+        </div>
+        <button type="submit" class="btn btn-primary btn-block btn-lg">Submit Answer</button>
+      </form>
+    </div>
+    {% endif %}
+
+    <div style="text-align:center;margin-top:1.5rem;">
+      <div style="display:flex;gap:1rem;justify-content:center;flex-wrap:wrap;">
+        <div style="text-align:center;">
+          <div style="font-weight:800;color:var(--primary)">{{ user.xp }} XP</div>
+          <div style="font-size:0.75rem;color:var(--text-muted);">Your XP</div>
+        </div>
+        <div style="text-align:center;">
+          <div style="font-weight:800;color:var(--accent)">Lv {{ user.level }}</div>
+          <div style="font-size:0.75rem;color:var(--text-muted);">Your Level</div>
+        </div>
+        <div style="text-align:center;">
+          <div style="font-weight:800;color:var(--danger)">🔥 {{ user.streak }}</div>
+          <div style="font-size:0.75rem;color:var(--text-muted);">Streak</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

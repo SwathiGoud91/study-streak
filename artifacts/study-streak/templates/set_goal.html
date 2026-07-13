@@ -1,0 +1,46 @@
+{% extends 'base.html' %}
+{% block title %}Set Daily Goal{% endblock %}
+{% block content %}
+<div class="page">
+  <div class="page-header">
+    <h1 class="page-title">🎯 Set Daily Goal</h1>
+    <p class="page-subtitle">How many minutes do you want to study each day?</p>
+  </div>
+
+  <div style="max-width:480px;margin:0 auto;">
+    <div class="card goal-card">
+      <div class="goal-icon">🎯</div>
+
+      <div class="goal-current">
+        Current goal: <strong>{{ user.daily_goal }} minutes / day</strong>
+      </div>
+      <div style="color:var(--text-muted);font-size:0.85rem;margin-bottom:2rem;">
+        That's about <strong style="color:var(--text)">{{ (user.daily_goal // 60) }}h {{ (user.daily_goal % 60) }}m</strong> per day
+      </div>
+
+      <form method="POST" action="{{ url_for('set_goal') }}">
+        <div class="form-group">
+          <label class="form-label" for="goal">Daily Study Goal (minutes)</label>
+          <input type="number" id="goal" name="goal" class="form-control"
+            placeholder="e.g. 60" min="5" max="720" value="{{ user.daily_goal }}" required>
+        </div>
+
+        <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:0.75rem;margin-bottom:1.5rem;">
+          {% for preset in [(30,'30 min'),(60,'1 hour'),(90,'1.5 hrs'),(120,'2 hours'),(180,'3 hours'),(240,'4 hours')] %}
+          <button type="button" class="btn btn-secondary btn-sm"
+            onclick="document.getElementById('goal').value='{{ preset[0] }}'">
+            {{ preset[1] }}
+          </button>
+          {% endfor %}
+        </div>
+
+        <button type="submit" class="btn btn-primary btn-block btn-lg">Save Goal</button>
+      </form>
+    </div>
+
+    <div style="text-align:center;margin-top:1.5rem;">
+      <a href="{{ url_for('dashboard') }}" class="btn btn-secondary">← Back to Dashboard</a>
+    </div>
+  </div>
+</div>
+{% endblock %}

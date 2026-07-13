@@ -1,0 +1,64 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>{% block title %}StudyStreak{% endblock %} — StudyStreak</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+  {% block head %}{% endblock %}
+</head>
+<body>
+  <nav class="navbar">
+    <a href="{{ url_for('home') }}" class="navbar-brand">
+      <span class="logo-icon">🔥</span>
+      StudyStreak
+    </a>
+
+    {% if user %}
+    <ul class="navbar-nav" id="mainNav">
+      <li><a href="{{ url_for('dashboard') }}" {% if request.endpoint == 'dashboard' %}class="active"{% endif %}>📊 Dashboard</a></li>
+      <li><a href="{{ url_for('study') }}" {% if request.endpoint == 'study' %}class="active"{% endif %}>📝 Log Study</a></li>
+      <li><a href="{{ url_for('daily_quiz') }}" {% if request.endpoint == 'daily_quiz' %}class="active"{% endif %}>🧠 Quiz</a></li>
+      <li><a href="{{ url_for('leaderboard') }}" {% if request.endpoint == 'leaderboard' %}class="active"{% endif %}>🏆 Board</a></li>
+      <li><a href="{{ url_for('timer') }}" {% if request.endpoint == 'timer' %}class="active"{% endif %}>⏱ Timer</a></li>
+      <li><a href="{{ url_for('notes') }}" {% if request.endpoint == 'notes' %}class="active"{% endif %}>🗒 Notes</a></li>
+      <li><a href="{{ url_for('profile') }}" {% if request.endpoint == 'profile' %}class="active"{% endif %}>👤 Profile</a></li>
+      <li><a href="{{ url_for('logout') }}">🚪 Logout</a></li>
+    </ul>
+    {% else %}
+    <ul class="navbar-nav" id="mainNav">
+      <li><a href="{{ url_for('login') }}" {% if request.endpoint == 'login' %}class="active"{% endif %}>Login</a></li>
+      <li><a href="{{ url_for('register') }}" {% if request.endpoint == 'register' %}class="active"{% endif %}>Sign Up</a></li>
+    </ul>
+    {% endif %}
+
+    <div class="navbar-actions">
+      <button class="dark-toggle" id="darkToggle" title="Toggle dark mode" aria-label="Toggle dark mode"></button>
+      <button class="hamburger" id="hamburger" aria-label="Menu">
+        <span></span><span></span><span></span>
+      </button>
+    </div>
+  </nav>
+
+  {% with messages = get_flashed_messages(with_categories=true) %}
+    {% if messages %}
+    <div class="flash-container">
+      {% for category, message in messages %}
+      <div class="alert alert-{{ 'error' if category == 'error' else category }}">
+        <span>{{ '✓' if category == 'success' else ('ℹ' if category == 'info' else '⚠') }}</span>
+        {{ message }}
+      </div>
+      {% endfor %}
+    </div>
+    {% endif %}
+  {% endwith %}
+
+  {% block content %}{% endblock %}
+
+  <script src="{{ url_for('static', filename='js/main.js') }}"></script>
+</body>
+</html>

@@ -1,0 +1,88 @@
+{% extends 'base.html' %}
+{% block title %}Pomodoro Timer{% endblock %}
+{% block content %}
+<div class="page">
+  <div class="page-header" style="text-align:center;">
+    <h1 class="page-title">⏱ Pomodoro Timer</h1>
+    <p class="page-subtitle">Stay focused. Work in bursts. Rest. Repeat.</p>
+  </div>
+
+  <div class="timer-container">
+
+    <!-- MODE SELECTOR -->
+    <div style="display:flex;gap:0.5rem;justify-content:center;margin-bottom:2rem;flex-wrap:wrap;">
+      <select id="timerMode" class="form-control" style="width:auto;border-radius:50px;padding:0.5rem 1.25rem;font-weight:600;">
+        <option value="25">Pomodoro — 25 min</option>
+        <option value="5">Short Break — 5 min</option>
+        <option value="15">Long Break — 15 min</option>
+        <option value="45">Deep Work — 45 min</option>
+        <option value="60">Power Hour — 60 min</option>
+      </select>
+    </div>
+
+    <!-- RING TIMER -->
+    <div class="timer-ring">
+      <svg width="260" height="260" viewBox="0 0 260 260">
+        <defs>
+          <linearGradient id="timerGradient" x1="0%" y1="0%" x2="100%" y2="100%">
+            <stop offset="0%" style="stop-color:#7c3aed"/>
+            <stop offset="100%" style="stop-color:#06b6d4"/>
+          </linearGradient>
+        </defs>
+        <circle cx="130" cy="130" r="115"/>
+        <circle class="progress-ring" id="progressRing" cx="130" cy="130" r="115"/>
+      </svg>
+      <div class="timer-center">
+        <div class="timer-display" id="timerDisplay">25:00</div>
+        <div class="timer-label" id="timerModeLabel">Focus</div>
+      </div>
+    </div>
+
+    <!-- CONTROLS -->
+    <div class="timer-controls" style="margin-top:2rem;">
+      <button class="btn btn-primary btn-lg" id="startBtn">▶ Start</button>
+      <button class="btn btn-secondary btn-lg" id="pauseBtn" disabled>⏸ Pause</button>
+      <button class="btn btn-secondary btn-lg" id="resetBtn">↺ Reset</button>
+    </div>
+
+    <!-- SESSION STATS -->
+    <div class="timer-session-info" style="margin-top:2.5rem;">
+      <div class="timer-stat">
+        <div class="timer-stat-value" id="sessionCount">0</div>
+        <div class="timer-stat-label">Sessions</div>
+      </div>
+      <div class="timer-stat">
+        <div class="timer-stat-value">🔥 {{ user.streak }}</div>
+        <div class="timer-stat-label">Day Streak</div>
+      </div>
+      <div class="timer-stat">
+        <div class="timer-stat-value">⭐ {{ user.xp }}</div>
+        <div class="timer-stat-label">Total XP</div>
+      </div>
+    </div>
+
+    <!-- TIPS -->
+    <div class="card" style="margin-top:2.5rem;text-align:left;">
+      <div class="card-title" style="margin-bottom:0.75rem;">💡 Pomodoro Tips</div>
+      <ul style="list-style:none;display:flex;flex-direction:column;gap:0.5rem;">
+        <li style="font-size:0.875rem;color:var(--text-muted);">🎯 One task per pomodoro — no multitasking</li>
+        <li style="font-size:0.875rem;color:var(--text-muted);">📵 Put your phone away during focus time</li>
+        <li style="font-size:0.875rem;color:var(--text-muted);">☕ Take a proper break — step away from screen</li>
+        <li style="font-size:0.875rem;color:var(--text-muted);">📝 After finishing, log your session to earn XP!</li>
+      </ul>
+    </div>
+
+    <div style="text-align:center;margin-top:1.5rem;">
+      <a href="{{ url_for('study') }}" class="btn btn-primary">Log Study Session →</a>
+    </div>
+  </div>
+</div>
+
+<script>
+// Update mode label when dropdown changes
+document.getElementById('timerMode').addEventListener('change', function() {
+  const labels = {'25':'Focus','5':'Short Break','15':'Long Break','45':'Deep Work','60':'Power Hour'};
+  document.getElementById('timerModeLabel').textContent = labels[this.value] || 'Focus';
+});
+</script>
+{% endblock %}

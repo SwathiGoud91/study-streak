@@ -1,0 +1,69 @@
+{% extends 'base.html' %}
+{% block title %}Leaderboard{% endblock %}
+{% block content %}
+<div class="page">
+  <div class="page-header">
+    <h1 class="page-title">🏆 Leaderboard</h1>
+    <p class="page-subtitle">Top learners ranked by XP</p>
+  </div>
+
+  <div class="card">
+    {% if leaderboard %}
+    <div style="overflow-x:auto;">
+      <table class="leaderboard-table">
+        <thead>
+          <tr>
+            <th style="width:50px">Rank</th>
+            <th>Name</th>
+            <th>Badge</th>
+            <th>Level</th>
+            <th>XP</th>
+            <th>Streak</th>
+            <th>Sessions</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for entry in leaderboard %}
+          <tr {% if entry.is_current %}class="current-user"{% endif %}>
+            <td>
+              <span class="rank-num rank-{{ entry.rank if entry.rank <= 3 else '' }}">
+                {% if entry.rank == 1 %}🥇
+                {% elif entry.rank == 2 %}🥈
+                {% elif entry.rank == 3 %}🥉
+                {% else %}#{{ entry.rank }}
+                {% endif %}
+              </span>
+            </td>
+            <td>
+              <div class="leaderboard-name">
+                {{ entry.name }}
+                {% if entry.is_current %}<span style="font-size:0.75rem;color:var(--primary);font-weight:700;">(You)</span>{% endif %}
+              </div>
+            </td>
+            <td>
+              <span class="badge-pill
+                {% if entry.badge == 'Beginner' %}badge-beginner
+                {% elif entry.badge == 'Consistent Learner' %}badge-consistent
+                {% elif entry.badge == 'Pro Learner' %}badge-pro
+                {% else %}badge-master{% endif %}">
+                {{ badge_icon(entry.badge) }} {{ entry.badge }}
+              </span>
+            </td>
+            <td><span style="font-weight:700;">Lv {{ entry.level }}</span></td>
+            <td><span style="font-weight:800;color:var(--primary)">{{ entry.xp }} XP</span></td>
+            <td><span style="font-weight:700;">🔥 {{ entry.streak }}</span></td>
+            <td><span style="color:var(--text-muted);">{{ entry.sessions }}</span></td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+    {% else %}
+    <div class="empty-state">
+      <div class="empty-state-icon">🏆</div>
+      <div class="empty-state-text">No users yet. Be the first to register!</div>
+    </div>
+    {% endif %}
+  </div>
+</div>
+{% endblock %}

@@ -1,0 +1,129 @@
+{% extends 'base.html' %}
+{% block title %}Profile{% endblock %}
+{% block content %}
+<div class="page">
+  <div class="page-header">
+    <h1 class="page-title">👤 My Profile</h1>
+    <p class="page-subtitle">Your study journey at a glance</p>
+  </div>
+
+  <!-- PROFILE HEADER -->
+  <div class="profile-header">
+    <div class="profile-avatar">{{ user.name[0].upper() }}</div>
+    <div>
+      <div class="profile-name">{{ user.name }}</div>
+      <div class="profile-email">{{ user.email }}</div>
+      <div>
+        <span class="badge-pill badge-{% if user.badge == 'Beginner' %}beginner{% elif user.badge == 'Consistent Learner' %}consistent{% elif user.badge == 'Pro Learner' %}pro{% else %}master{% endif %}"
+          style="background:rgba(255,255,255,0.2);color:white;">
+          {{ badge_icon(user.badge) }} {{ user.badge }}
+        </span>
+      </div>
+    </div>
+    <div style="margin-left:auto;text-align:right;">
+      <div style="font-size:2.5rem;font-weight:900;">Lv {{ user.level }}</div>
+      <div style="opacity:0.85;font-size:0.875rem;">{{ user.xp }} XP Total</div>
+    </div>
+  </div>
+
+  <!-- STATS GRID -->
+  <div class="stats-grid" style="margin-bottom:2rem;">
+    <div class="stat-card">
+      <div class="stat-icon purple">🔥</div>
+      <div>
+        <div class="stat-value">{{ user.streak }}</div>
+        <div class="stat-label">Day Streak</div>
+      </div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-icon amber">⭐</div>
+      <div>
+        <div class="stat-value">{{ user.xp }}</div>
+        <div class="stat-label">Total XP</div>
+      </div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-icon green">📚</div>
+      <div>
+        <div class="stat-value">{{ total_sessions }}</div>
+        <div class="stat-label">Study Sessions</div>
+      </div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-icon cyan">⏰</div>
+      <div>
+        <div class="stat-value">{{ (total_minutes // 60) }}h {{ (total_minutes % 60) }}m</div>
+        <div class="stat-label">Total Study Time</div>
+      </div>
+    </div>
+  </div>
+
+  <div style="display:grid;grid-template-columns:1fr 1fr;gap:1.5rem;">
+
+    <!-- LEVEL PROGRESS -->
+    <div class="card">
+      <div class="card-title" style="margin-bottom:1.25rem;">Level Progress</div>
+      <div style="text-align:center;margin-bottom:1rem;">
+        <div style="font-size:3rem;font-weight:900;background:var(--gradient);-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;">Lv {{ user.level }}</div>
+      </div>
+      <div style="margin-bottom:0.5rem;">
+        <div style="display:flex;justify-content:space-between;margin-bottom:0.4rem;">
+          <span style="font-size:0.8rem;color:var(--text-muted);">{{ user.xp % 100 }}/100 XP</span>
+          <span style="font-size:0.8rem;font-weight:700;color:var(--accent)">→ Lv {{ user.level + 1 }}</span>
+        </div>
+        <div class="progress-wrap">
+          <div class="progress-bar amber" style="width:{{ user.xp % 100 }}%"></div>
+        </div>
+      </div>
+      <div style="font-size:0.8rem;color:var(--text-muted);text-align:center;margin-top:0.75rem;">
+        {{ 100 - (user.xp % 100) }} XP until next level
+      </div>
+    </div>
+
+    <!-- DAILY GOAL -->
+    <div class="card">
+      <div class="card-header">
+        <div class="card-title">Daily Goal</div>
+        <a href="{{ url_for('set_goal') }}" class="btn btn-secondary btn-sm">Edit</a>
+      </div>
+      <div style="text-align:center;margin-bottom:1rem;">
+        <div style="font-size:2.5rem;font-weight:900;color:var(--primary)">{{ user.daily_goal }}</div>
+        <div style="font-size:0.875rem;color:var(--text-muted);">minutes per day</div>
+      </div>
+      <div style="display:flex;justify-content:center;gap:1.5rem;font-size:0.8rem;color:var(--text-muted);">
+        <span>≈ {{ (user.daily_goal // 60) }}h {{ (user.daily_goal % 60) }}m</span>
+        <span>·</span>
+        <span>{{ (user.daily_goal * 30) // 60 }}h / month</span>
+      </div>
+    </div>
+
+    <!-- ACHIEVEMENTS -->
+    <div class="card" style="grid-column:1/-1;">
+      <div class="section-header" style="margin-bottom:1.25rem;">
+        <div class="card-title">Achievements</div>
+        <span style="font-size:0.8rem;color:var(--text-muted);">{{ achievements|length }} unlocked</span>
+      </div>
+      {% if achievements %}
+      <div class="achievement-grid">
+        {% for a in achievements %}
+        <div class="achievement-card">
+          <div class="achievement-icon">🏅</div>
+          <div class="achievement-name">{{ a.name }}</div>
+          <div class="achievement-desc">{{ a.description }}</div>
+        </div>
+        {% endfor %}
+      </div>
+      {% else %}
+      <div class="empty-state">
+        <div class="empty-state-icon">🎖</div>
+        <div class="empty-state-text">No achievements yet. Start studying to earn them!</div>
+      </div>
+      {% endif %}
+    </div>
+  </div>
+
+  <div style="text-align:center;margin-top:2rem;">
+    <a href="{{ url_for('study') }}" class="btn btn-primary btn-lg">📝 Log a Study Session</a>
+  </div>
+</div>
+{% endblock %}
