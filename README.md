@@ -11,6 +11,11 @@ Study Streak is a Flask-based web application designed to encourage students to 
 The application combines productivity, consistency, and motivation into a single platform, making studying more engaging and rewarding.
 
 ---
+# 🌐 Live Demo
+
+**Application:** https://study-streak-production.up.railway.app
+
+---
 
 # ✨ Features
 
